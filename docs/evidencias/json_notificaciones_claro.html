@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+  body { margin:0; padding:26px 30px; background:#ffffff;
+         font-family:'Segoe UI',Arial,sans-serif; color:#1b2631; }
+  .barra { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .metodo { background:#0b5ed7; color:#fff; font-weight:600; font-size:15px;
+            padding:6px 14px; border-radius:5px; letter-spacing:.5px; }
+  .ruta { font-family:Consolas,monospace; font-size:15px; color:#1F4E79; font-weight:600; }
+  .estado { margin-left:auto; background:#e8f5e9; color:#1b5e20; border:1px solid #a5d6a7;
+            padding:5px 12px; border-radius:5px; font-size:13px; font-weight:600; }
+  .titulo { font-size:13px; color:#566573; margin-bottom:10px; }
+  pre { background:#f7f9fb; border:1px solid #d5dbdb; border-left:5px solid #1F4E79;
+        border-radius:6px; padding:18px 20px; font-family:Consolas,monospace;
+        font-size:14px; line-height:1.45; white-space:pre-wrap; margin:0; color:#1b2631; }
+</style></head><body>
+  <div class="barra"><span class="metodo">GET</span><span class="ruta">/api/notificaciones</span>
+  <span class="estado">200 OK</span></div>
+  <div class="titulo">Avisos generados por el patrón Observer ante cada evento de lote</div>
+  <pre>[
+  {
+    "origen": "ObservadorNotificacion",
+    "mensaje": "[CERTIFICACION] LOT-MARAS-2026-0004: Lote LOT-MARAS-2026-0004 certificado con el numero CERT-2026-0002",
+    "fecha": "2026-11-26T09:34:35.7414872"
+  },
+  {
+    "origen": "ObservadorNotificacion",
+    "mensaje": "[CONTROL_CALIDAD] LOT-MARAS-2026-0004: Control de calidad nivel A para el lote LOT-MARAS-2026-0004",
+    "fecha": "2026-11-26T09:34:35.7314743"
+  },
+  {
+    "origen": "ObservadorNotificacion",
+    "mensaje": "[REGISTRO_LOTE] LOT-MARAS-2026-0004: Lote LOT-MARAS-2026-0004 registrado en la poza POZ-001",
+    "fecha": "2026-11-26T09:34:35.7254859"
+  },
+  {
+    "origen": "ObservadorNotificacion",
+    "mensaje": "[REGISTRO_LOTE] LOT-MARAS-2026-0003: Lote LOT-MARAS-2026-0003 registrado en la poza POZ-001",
+    "fecha": "2026-11-26T09:34:35.4778378"
+  },
+  {
+    "origen": "ObservadorNotificacion",
+    "mensaje": "[REGISTRO_LOTE] LOT-MARAS-2026-0002: Lote LOT-MARAS-2026-0002 registrado en la poza POZ-001",
+    "fecha": "2026-11-26T09:34:18.9945581"
+  },
+  {
+    "origen": "ObservadorNotificacion",
+    "mensaje": "[CERTIFICACION] LOT-MARAS-2026-0001: Lote LOT-MARAS-2026-0001 certificado con el numero CERT-2026-0001",
+    "fecha": "2026-11-26T09:34:18.9768027"
+  },
+  {
+    "origen": "ObservadorNotificacion",
+    "mensaje": "[CONTROL_CALIDAD] LOT-MARAS-2026-0001: Control de calidad nivel A para el lote LOT-MARAS-2026-0001",
+    "fecha": "2026-11-26T09:34:18.9451186"
+  },
+  {
+    "origen": "ObservadorNotificacion",
+    "mensaje": "[REGISTRO_LOTE] LOT-MARAS-2026-0001: Lote LOT-MARAS-2026-0001 registrado en la poza POZ-001",
+    "fecha": "2026-11-26T09:34:18.9131405"
+  }
+]</pre>
+</body></html>

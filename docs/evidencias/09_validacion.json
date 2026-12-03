@@ -1,0 +1,1 @@
+{"type":"about:blank","title":"Error de validación","status":400,"detail":"La solicitud contiene datos inválidos","instance":"/api/lotes","errores":{"cantidadKg":"La cantidad minima es 1 kg","tipoSal":"El tipo de sal es obligatorio","pozaId":"La poza es obligatoria","fechaProduccion":"La fecha de produccion es obligatoria"}}

@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SalinaTrazable · Panel de operación</title>
+<style>
+  :root {
+    --azul:#1F4E79; --azul2:#2E74B5; --azulclaro:#EAF2F8;
+    --verde:#1E8449; --ambar:#B9770E; --rojo:#B03A2E;
+    --gris:#3b4249; --gris2:#6b7785; --linea:#dbe4ec; --fondo:#f4f7fa;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--gris);
+         font-family:"Segoe UI",Arial,sans-serif; font-size:15px; line-height:1.5; }
+  header { background:var(--azul); color:#fff; padding:16px 26px;
+           display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:20px; }
+  header .sub { opacity:.85; font-size:13px; }
+  header .estado { margin-left:auto; background:rgba(255,255,255,.15);
+                   border:1px solid rgba(255,255,255,.35); padding:5px 12px;
+                   border-radius:20px; font-size:12.5px; }
+  header .estado.ok::before { content:"● "; color:#7CFC9A; }
+  nav { background:#fff; border-bottom:1px solid var(--linea); padding:0 22px;
+        display:flex; gap:4px; overflow-x:auto; }
+  nav button { background:none; border:none; border-bottom:3px solid transparent;
+               padding:13px 16px; font-size:14.5px; color:var(--gris2); cursor:pointer;
+               font-family:inherit; white-space:nowrap; }
+  nav button:hover { color:var(--azul); background:var(--azulclaro); }
+  nav button.activo { color:var(--azul); border-bottom-color:var(--azul2); font-weight:600; }
+  main { max-width:1180px; margin:22px auto 60px; padding:0 20px; }
+  section.vista { display:none; }
+  section.vista.activa { display:block; }
+  h2 { color:var(--azul); font-size:19px; margin:0 0 4px; }
+  .ayuda { color:var(--gris2); font-size:13.5px; margin:0 0 16px; }
+  .tarjetas { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
+              gap:12px; margin-bottom:18px; }
+  .tarjeta { background:#fff; border:1px solid var(--linea); border-radius:10px;
+             padding:14px 16px; }
+  .tarjeta .num { font-size:26px; font-weight:700; color:var(--azul); line-height:1.1; }
+  .tarjeta .eti { font-size:12.5px; color:var(--gris2); text-transform:uppercase;
+                  letter-spacing:.4px; }
+  .panel { background:#fff; border:1px solid var(--linea); border-radius:10px;
+           padding:18px 20px; margin-bottom:18px; }
+  .panel h3 { margin:0 0 12px; font-size:15.5px; color:var(--azul); }
+  table { width:100%; border-collapse:collapse; font-size:13.8px; }
+  th { background:var(--azulclaro); color:var(--azul); text-align:left;
+       padding:8px 10px; border-bottom:1px solid var(--linea); font-weight:600; }
+  td { padding:8px 10px; border-bottom:1px solid #eef2f6; vertical-align:top; }
+  tr:hover td { background:#fafcfe; }
+  .fila { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+  .campo { display:flex; flex-direction:column; gap:4px; }
+  .campo label { font-size:12.5px; color:var(--gris2); }
+  input, select { font-family:inherit; font-size:14px; padding:8px 10px;
+                  border:1px solid #c9d4df; border-radius:7px; background:#fff;
+                  color:var(--gris); min-width:130px; }
+  input:focus, select:focus { outline:2px solid #bcd6ec; border-color:var(--azul2); }
+  button.accion { background:var(--azul2); color:#fff; border:none; border-radius:7px;
+                  padding:9px 16px; font-size:14px; cursor:pointer; font-family:inherit; }
+  button.accion:hover { background:var(--azul); }
+  button.suave { background:#e8f1f9; color:var(--azul); }
+  button.suave:hover { background:#d6e6f4; }
+  .chip { display:inline-block; border-radius:20px; padding:2px 10px; font-size:12px;
+          background:var(--azulclaro); color:var(--azul); margin:2px 4px 2px 0; }
+  .badge { display:inline-block; border-radius:6px; padding:2px 8px; font-size:12px;
+           font-weight:600; }
+  .badge.ok { background:#e8f6ee; color:var(--verde); }
+  .badge.warn { background:#fdf3e7; color:var(--ambar); }
+  .badge.err { background:#fbeceb; color:var(--rojo); }
+  .resultado { border-left:5px solid var(--azul2); background:#f7fafd;
+               border-radius:8px; padding:16px 18px; margin-top:14px; }
+  .resultado.alerta { border-left-color:var(--ambar); background:#fdf8f1; }
+  .resultado.malo { border-left-color:var(--rojo); background:#fcf3f2; }
+  .resultado dl { display:grid; grid-template-columns:170px 1fr; gap:6px 12px; margin:10px 0 0; }
+  .resultado dt { color:var(--gris2); font-size:13px; }
+  .resultado dd { margin:0; font-size:13.8px; }
+  .vacio { color:var(--gris2); font-size:13.5px; padding:10px 0; }
+  code, .mono { font-family:Consolas,monospace; font-size:13px; }
+  .aviso { background:#fdf3e7; border-left:4px solid var(--ambar); padding:10px 14px;
+           border-radius:6px; font-size:13.5px; margin:10px 0; }
+  .pie { text-align:center; color:var(--gris2); font-size:12.5px; margin-top:30px; }
+  .pie a { color:var(--azul2); }
+  #toast { position:fixed; right:22px; bottom:22px; background:#22313f; color:#fff;
+           padding:12px 18px; border-radius:8px; font-size:14px; opacity:0;
+           transform:translateY(10px); transition:.25s; max-width:380px; }
+  #toast.visible { opacity:1; transform:translateY(0); }
+  #toast.error { background:#8c2f24; }
+
+  /* ---------- recorrido guiado de la demostración ---------- */
+  .barra-pasos { position:sticky; top:0; z-index:20; background:#fff;
+                 border-bottom:1px solid var(--linea); padding:10px 22px;
+                 display:flex; gap:8px; overflow-x:auto; }
+  .barra-pasos button { border:1px solid var(--linea); background:#fff; color:var(--gris2);
+                        border-radius:20px; padding:7px 13px; font-size:13px; cursor:pointer;
+                        display:flex; align-items:center; gap:7px; white-space:nowrap;
+                        font-family:inherit; }
+  .barra-pasos button .n { background:#e8f1f9; color:var(--azul); border-radius:50%;
+                           width:20px; height:20px; display:flex; align-items:center;
+                           justify-content:center; font-size:11.5px; font-weight:700; }
+  .barra-pasos button:hover { border-color:var(--azul2); color:var(--azul); }
+  .barra-pasos button.activo { background:var(--azul); border-color:var(--azul); color:#fff; }
+  .barra-pasos button.activo .n { background:#fff; color:var(--azul); }
+  .barra-pasos button.hecho .n { background:#d5f0e0; color:#14663a; }
+
+  .proposito { display:flex; align-items:flex-start; gap:14px; background:#eef4fa;
+               border:1px solid #d6e4f0; border-radius:10px; padding:14px 16px;
+               margin:0 0 18px; }
+  .proposito .pnum { background:var(--azul); color:#fff; border-radius:50%; width:30px;
+                     height:30px; display:flex; align-items:center; justify-content:center;
+                     font-weight:700; flex:0 0 30px; }
+  .proposito .ptexto { flex:1; }
+  .proposito .ptexto strong { color:var(--azul); }
+  .proposito .ptexto p { margin:3px 0 0; font-size:14px; color:var(--gris); }
+  .proposito .patron { background:#fff; border:1px solid var(--azul2); color:var(--azul);
+                       border-radius:20px; padding:4px 12px; font-size:12.5px;
+                       white-space:nowrap; font-weight:600; }
+  .siguiente { display:flex; justify-content:flex-end; margin-top:14px; }
+  .siguiente button { background:var(--azul); color:#fff; border:none; border-radius:8px;
+                      padding:11px 20px; font-size:14px; cursor:pointer; font-family:inherit;
+                      font-weight:600; }
+  .siguiente button:hover { background:#173a5c; }
+  .siguiente button::after { content:" →"; }
+
+  /* ---------- visor del codigo QR ---------- */
+  .modal { position:fixed; inset:0; background:rgba(20,30,40,.55); display:none;
+           align-items:center; justify-content:center; z-index:60; padding:20px; }
+  .modal.visible { display:flex; }
+  .modal .caja { background:#fff; border-radius:16px; padding:22px 24px 20px;
+                 width:min(440px,94vw); text-align:center; box-shadow:0 12px 40px rgba(0,0,0,.25); }
+  .modal h3 { margin:0 0 4px; color:var(--azul); font-size:18px; }
+  .modal .sub { color:var(--gris2); font-size:13px; margin-bottom:12px; }
+  .modal img { width:270px; height:270px; image-rendering:pixelated; border:1px solid var(--linea);
+               border-radius:10px; background:#fff; }
+  .modal .url { font-family:Consolas,monospace; font-size:11.5px; color:var(--gris2);
+                word-break:break-all; margin:10px 0 14px; }
+  .modal .acciones { display:flex; gap:10px; justify-content:center; }
+  .modal a.descarga { background:#e8f1f9; color:var(--azul); border-radius:7px;
+                      padding:9px 16px; text-decoration:none; font-size:14px; }
+  .modal a.descarga:hover { background:#d6e6f4; }
+  .qr-mini { width:64px; height:64px; image-rendering:pixelated; border:1px solid var(--linea);
+             border-radius:6px; background:#fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>SalinaTrazable</h1>
+    <div class="sub">Panel de operación · trazabilidad de sal artesanal con sellos QR</div>
+  </div>
+  <div class="estado" id="estado">Conectando con la API…</div>
+</header>
+
+<nav>
+  <button class="activo" data-vista="resumen">Resumen</button>
+  <button data-vista="lotes">Lotes</button>
+  <button data-vista="sellos">Sellos QR</button>
+  <button data-vista="verificar">Verificar sello</button>
+  <button data-vista="proceso">Proceso completo</button>
+  <button data-vista="pedidos">Pedidos</button>
+  <button data-vista="eventos">Avisos y auditoría</button>
+</nav>
+
+
+<div class="barra-pasos" id="barra-pasos">
+  <button data-ir="resumen"   data-vista="resumen"><span class="n">1</span>Estado</button>
+  <button data-ir="lotes"     data-vista="lotes"><span class="n">2</span>Lote y envasado</button>
+  <button data-ir="sellos"    data-vista="sellos"><span class="n">3</span>Generar sello</button>
+  <button data-ir="verificar" data-vista="verificar"><span class="n">4</span>Verificar QR</button>
+  <button data-ir="proceso"   data-vista="proceso"><span class="n">5</span>Proceso completo</button>
+  <button data-ir="pedidos"   data-vista="pedidos"><span class="n">6</span>Pedidos</button>
+  <button data-ir="eventos"   data-vista="eventos"><span class="n">7</span>Avisos</button>
+</div>
+
+<main>
+
+<section class="vista activa" id="vista-resumen">
+  <h2>Resumen del sistema</h2>
+  <p class="ayuda">Datos cargados al iniciar la aplicación. Los contadores se actualizan al operar el panel.</p>
+  <div class="proposito">
+    <span class="pnum">1</span>
+    <div class="ptexto"><strong>Qué explicar en este paso:</strong>
+      <p>Muestra los contadores reales y los siete patrones aplicados. Es la vista que confirma que la API está conectada.</p></div>
+    <span class="patron">Vista general</span>
+  </div>
+
+  <div class="tarjetas" id="tarjetas"></div>
+  <div class="panel">
+    <h3>Patrones de diseño aplicados</h3>
+    <div id="patrones"></div>
+  </div>
+  <div class="panel">
+    <h3>Procesos disponibles</h3>
+    <p class="ayuda">Cada pestaña permite ejecutar una parte del sistema:</p>
+    <table>
+      <tr><th>Pestaña</th><th>Qué puedes hacer</th></tr>
+      <tr><td><strong>Lotes</strong></td><td>Ver los lotes, crear uno nuevo y <strong>envasarlo</strong> en frasco o saco (el código lo genera el Singleton).</td></tr>
+      <tr><td><strong>Sellos QR</strong></td><td>Ver los sellos emitidos, su token y verificar uno con un clic.</td></tr>
+      <tr><td><strong>Verificar sello</strong></td><td>Pegar un token y comprobar si el producto es auténtico (cadena Decorator).</td></tr>
+      <tr><td><strong>Proceso completo</strong></td><td>Registrar lote, control, certificado, envasado y sello en una sola operación (Facade).</td></tr>
+      <tr><td><strong>Pedidos</strong></td><td>Cotizar sellos según el tipo de cliente (Strategy) y crear el pedido (Builder).</td></tr>
+      <tr><td><strong>Avisos y auditoría</strong></td><td>Ver las notificaciones automáticas (Observer) y la bitácora del sistema.</td></tr>
+    </table>
+  </div>
+
+  <div class="siguiente"><button data-ir="lotes">Ir a Lotes</button></div>
+</section>
+
+<section class="vista" id="vista-lotes">
+  <h2>Lotes de sal artesanal</h2>
+  <p class="ayuda">Un lote pasa por registro, control de calidad y certificación gourmet.</p>
+  <div class="proposito">
+    <span class="pnum">2</span>
+    <div class="ptexto"><strong>Qué explicar en este paso:</strong>
+      <p>Registra un lote (el código lo genera el Singleton) y enváasalo en frasco o saco. Sin producto no hay nada que sellar.</p></div>
+    <span class="patron">Singleton</span>
+  </div>
+
+  <div class="panel">
+    <h3>Registrar un lote nuevo</h3>
+    <form id="form-lote" class="fila">
+      <div class="campo"><label>Poza</label>
+        <select id="lote-poza"><option value="1">POZ-001 · Qoripata</option>
+          <option value="2">POZ-002 · Patahuasi</option>
+          <option value="3">POZ-003 · Yanahuara</option></select></div>
+      <div class="campo"><label>Fecha de producción</label><input type="date" id="lote-fecha" required></div>
+      <div class="campo"><label>Cantidad (kg)</label><input type="number" id="lote-kg" step="0.01" min="1" value="120.50" required></div>
+      <div class="campo"><label>Tipo de sal</label>
+        <select id="lote-tipo"><option>FLOR_DE_SAL</option><option>MARINA</option><option>GRANEL</option></select></div>
+      <div class="campo"><label>Observación</label><input type="text" id="lote-obs" placeholder="Opcional"></div>
+      <button class="accion" type="submit">Registrar lote</button>
+    </form>
+    <div id="resultado-lote"></div>
+  </div>
+  <div class="panel">
+    <h3>Envasar un lote (paso previo al sello)</h3>
+    <p class="ayuda">Un lote no lleva QR: el sello se adhiere a un frasco o a un saco. Envasa el lote y
+      luego genera su sello en la pestaña <strong>Sellos QR</strong>.</p>
+    <form id="form-envase" class="fila">
+      <div class="campo"><label>Lote</label><select id="envase-lote"></select></div>
+      <div class="campo"><label>Presentación</label>
+        <select id="envase-tipo"><option value="FRASCO">Frasco de vidrio</option>
+          <option value="SACO">Saco a granel</option></select></div>
+      <div class="campo"><label>Peso (g)</label><input type="number" id="envase-peso" value="250" min="50" required></div>
+      <div class="campo"><label>Material</label><input type="text" id="envase-material" value="VIDRIO"></div>
+      <button class="accion" type="submit">Envasar</button>
+    </form>
+    <div id="resultado-envase"></div>
+  </div>
+  <div class="panel">
+    <h3>Lotes registrados</h3>
+    <div id="tabla-lotes" class="vacio">Cargando…</div>
+  </div>
+
+  <div class="siguiente"><button data-ir="sellos">Continuar: generar sello</button></div>
+</section>
+
+<section class="vista" id="vista-sellos">
+  <h2>Sellos de seguridad QR</h2>
+  <p class="ayuda">Cada sello tiene un token único; ese token es lo que se verifica al escanear el QR.</p>
+  <div class="proposito">
+    <span class="pnum">3</span>
+    <div class="ptexto"><strong>Qué explicar en este paso:</strong>
+      <p>La fábrica elige el creador según el tipo y emite un token único por producto. El gourmet exige certificado del lote.</p></div>
+    <span class="patron">Factory Method</span>
+  </div>
+
+  <div class="panel">
+    <h3>Sellos emitidos</h3>
+    <div id="tabla-sellos" class="vacio">Cargando…</div>
+  </div>
+  <div class="panel">
+    <h3>Generar un sello para un producto envasado</h3>
+    <form id="form-sello" class="fila">
+      <div class="campo" style="flex:1; min-width:320px"><label>Producto sin sello</label>
+        <select id="sello-producto"></select></div>
+      <div class="campo"><label>Tipo de sello</label>
+        <select id="sello-tipo"><option>ESTANDAR</option><option>GOURMET</option><option>GRANEL</option></select></div>
+      <button class="accion" type="submit">Generar sello</button>
+    </form>
+    <div id="resultado-sello"></div>
+    <div class="aviso">Solo se listan los productos que aún no tienen sello. Si no aparece ninguno, envasa
+      un lote en la pestaña <strong>Lotes</strong> o ejecuta el <strong>Proceso completo</strong>.</div>
+  </div>
+
+  <div class="siguiente"><button data-ir="verificar">Continuar: verificar el sello</button></div>
+</section>
+
+<section class="vista" id="vista-verificar">
+  <h2>Verificar un sello QR</h2>
+  <p class="ayuda">Pega el token del sello (lo copiaste de la pestaña Sellos QR) y comprueba si el producto
+    es auténtico. El resultado muestra qué validaciones aplicó el sistema.</p>
+  <div class="proposito">
+    <span class="pnum">4</span>
+    <div class="ptexto"><strong>Qué explicar en este paso:</strong>
+      <p>El comprador escanea el QR: se valida el certificado, se detecta reuso y se registra la auditoría.</p></div>
+    <span class="patron">Decorator</span>
+  </div>
+
+  <div class="panel">
+    <h3>Consulta pública del consumidor</h3>
+    <form id="form-verificar" class="fila">
+      <div class="campo" style="flex:1; min-width:320px"><label>Token del sello</label>
+        <input type="text" id="verificar-token" class="mono" placeholder="Ej. C41C67AE1A024323B55A44012A0C19FC" required></div>
+      <div class="campo"><label>Canal</label>
+        <select id="verificar-canal"><option>WEB_MOVIL</option><option>WEB_ESCRITORIO</option><option>API</option></select></div>
+      <button class="accion" type="submit">Verificar</button>
+    </form>
+    <div id="resultado-verificar"></div>
+  </div>
+  <div class="panel">
+    <h3>Sellos disponibles para probar</h3>
+    <div id="tabla-verificar" class="vacio">Cargando…</div>
+  </div>
+
+  <div class="siguiente"><button data-ir="proceso">Continuar: proceso completo</button></div>
+</section>
+
+<section class="vista" id="vista-proceso">
+  <h2>Proceso completo de trazabilidad</h2>
+  <p class="ayuda">Una sola operación registra el lote, el control de calidad, la certificación, el envasado
+    del frasco y el sello QR (patrón Facade).</p>
+  <div class="proposito">
+    <span class="pnum">5</span>
+    <div class="ptexto"><strong>Qué explicar en este paso:</strong>
+      <p>Lote, control, certificado, frasco y sello en una sola operación, sin conocer los pasos intermedios.</p></div>
+    <span class="patron">Facade</span>
+  </div>
+
+  <div class="panel">
+    <h3>Datos del proceso</h3>
+    <form id="form-proceso">
+      <div class="fila" style="margin-bottom:12px">
+        <div class="campo"><label>Poza</label>
+          <select id="proceso-poza"><option value="1">POZ-001 · Qoripata</option>
+            <option value="2">POZ-002 · Patahuasi</option><option value="3">POZ-003 · Yanahuara</option></select></div>
+        <div class="campo"><label>Fecha de producción</label><input type="date" id="proceso-fecha" required></div>
+        <div class="campo"><label>Cantidad (kg)</label><input type="number" id="proceso-kg" step="0.01" value="150.00" required></div>
+        <div class="campo"><label>Tipo de sal</label>
+          <select id="proceso-tipo"><option>FLOR_DE_SAL</option><option>MARINA</option><option>GRANEL</option></select></div>
+        <div class="campo"><label>Peso del frasco (g)</label><input type="number" id="proceso-peso" value="250" min="50" required></div>
+      </div>
+      <div class="fila" style="margin-bottom:12px">
+        <div class="campo"><label>Humedad (%)</label><input type="number" id="proceso-humedad" step="0.01" value="1.10" required></div>
+        <div class="campo"><label>Impurezas (%)</label><input type="number" id="proceso-impurezas" step="0.01" value="0.25" required></div>
+        <div class="campo"><label>Nivel de calidad</label>
+          <select id="proceso-nivel"><option>A</option><option>B</option><option>C</option></select></div>
+        <div class="campo"><label>Entidad certificadora</label><input type="text" id="proceso-entidad" value="INDECOPI" required></div>
+        <div class="campo"><label>Vencimiento</label><input type="date" id="proceso-vencimiento" required></div>
+        <div class="campo"><label>Puntaje</label><input type="number" id="proceso-puntaje" step="0.1" value="96.0" required></div>
+      </div>
+      <button class="accion" type="submit">Ejecutar proceso completo</button>
+    </form>
+    <div id="resultado-proceso"></div>
+  </div>
+
+  <div class="siguiente"><button data-ir="pedidos">Continuar: pedidos</button></div>
+</section>
+
+<section class="vista" id="vista-pedidos">
+  <h2>Pedidos de sellos</h2>
+  <p class="ayuda">La cotización aplica la política de precio según el tipo de cliente y el volumen (Strategy).
+    El pedido se arma y valida con el Builder.</p>
+  <div class="proposito">
+    <span class="pnum">6</span>
+    <div class="ptexto"><strong>Qué explicar en este paso:</strong>
+      <p>El precio cambia por segmento y volumen (Strategy) y el pedido se valida antes de guardarse (Builder).</p></div>
+    <span class="patron">Strategy + Builder</span>
+  </div>
+
+  <div class="panel">
+    <h3>Cotizar</h3>
+    <form id="form-cotizar" class="fila">
+      <div class="campo"><label>Tipo de sello</label>
+        <select id="cot-tipo"><option>GOURMET</option><option>ESTANDAR</option><option>GRANEL</option></select></div>
+      <div class="campo"><label>Cantidad</label><input type="number" id="cot-cantidad" value="120" min="1" required></div>
+      <div class="campo"><label>Tipo de cliente</label>
+        <select id="cot-cliente"><option>DISTRIBUIDOR</option><option>GASTRONOMICO</option>
+          <option>CONSUMIDOR_FINAL</option></select></div>
+      <button class="accion" type="submit">Cotizar</button>
+    </form>
+    <div id="resultado-cotizar"></div>
+  </div>
+  <div class="panel">
+    <h3>Crear pedido</h3>
+    <form id="form-pedido" class="fila">
+      <div class="campo"><label>Cliente</label><input type="text" id="ped-nombre" value="Distribuidora Andina SAC" required></div>
+      <div class="campo"><label>Correo</label><input type="email" id="ped-correo" value="ventas@andina.pe" required></div>
+      <div class="campo"><label>Tipo de cliente</label>
+        <select id="ped-cliente"><option>DISTRIBUIDOR</option><option>GASTRONOMICO</option>
+          <option>CONSUMIDOR_FINAL</option></select></div>
+      <div class="campo"><label>Tipo de sello</label>
+        <select id="ped-tipo"><option>GOURMET</option><option>ESTANDAR</option><option>GRANEL</option></select></div>
+      <div class="campo"><label>Cantidad</label><input type="number" id="ped-cantidad" value="120" min="1" required></div>
+      <button class="accion" type="submit">Crear pedido</button>
+    </form>
+    <div id="resultado-pedido"></div>
+  </div>
+  <div class="panel">
+    <h3>Pedidos registrados</h3>
+    <div id="tabla-pedidos" class="vacio">Cargando…</div>
+  </div>
+
+  <div class="siguiente"><button data-ir="eventos">Continuar: avisos y auditoría</button></div>
+</section>
+
+
+<section class="vista" id="vista-eventos">
+  <h2>Avisos y auditoría</h2>
+  <p class="ayuda">Los eventos del lote generan avisos automáticos (Observer) y quedan registrados en la
+    bitácora de auditoría.</p>
+  <div class="proposito">
+    <span class="pnum">7</span>
+    <div class="ptexto"><strong>Qué explicar en este paso:</strong>
+      <p>Cada evento del lote generó avisos, métricas y bitácora sin que el servicio los llamara.</p></div>
+    <span class="patron">Observer</span>
+  </div>
+
+  <div class="panel">
+    <h3>Avisos generados automáticamente</h3>
+    <div id="tabla-avisos" class="vacio">Cargando…</div>
+  </div>
+  <div class="panel">
+    <h3>Eventos por tipo</h3>
+    <div id="tabla-metricas" class="vacio">Cargando…</div>
+  </div>
+  <div class="panel">
+    <h3>Bitácora de auditoría</h3>
+    <div id="tabla-auditoria" class="vacio">Cargando…</div>
+  </div>
+
+  <div class="siguiente"><button data-ir="resumen">Volver al inicio</button></div>
+</section>
+
+</main>
+
+<div id="toast"></div>
+
+<div class="modal" id="modal-qr">
+  <div class="caja">
+    <h3>Código QR del sello</h3>
+    <div class="sub" id="qr-codigo"></div>
+    <img id="qr-imagen" alt="Código QR del sello">
+    <div class="url" id="qr-url"></div>
+    <div class="acciones">
+      <a class="descarga" id="qr-descargar" download>Descargar PNG</a>
+      <button class="accion" id="qr-cerrar" type="button">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<footer class="pie">
+  SalinaTrazable · Proyecto final de Diseño de Patrones ·
+  <a href="/swagger-ui.html">Swagger UI</a> ·
+  <a href="/h2-console" target="_blank">Consola H2</a> ·
+  <a href="/v3/api-docs" target="_blank">OpenAPI</a>
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let lotesCache = [];
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function toast(mensaje, error) {
+  const t = $("toast");
+  t.textContent = mensaje;
+  t.className = error ? "visible error" : "visible";
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = ""; }, 4200);
+}
+
+async function api(ruta, opciones) {
+  const res = await fetch(ruta, opciones);
+  const texto = await res.text();
+  let datos = null;
+  try { datos = texto ? JSON.parse(texto) : null; } catch (e) { datos = texto; }
+  if (!res.ok) {
+    const detalle = datos && datos.detail ? datos.detail : "Error " + res.status;
+    throw new Error(detalle);
+  }
+  return datos;
+}
+
+const estadoBadge = (estado) => {
+  const mapa = { REGISTRADO:"warn", EN_CONTROL:"warn", CERTIFICADO:"ok", RECHAZADO:"err",
+                 DESPACHADO:"ok", ACTIVO:"ok", GENERADO:"warn", ANULADO:"err" };
+  return `<span class="badge ${mapa[estado] || ""}">${esc(estado)}</span>`;
+};
+
+/* ---------- visor del código QR ---------- */
+function verQr(token, codigo) {
+  const src = `/api/sellos/${encodeURIComponent(token)}/qr`;
+  $("qr-imagen").src = src;
+  $("qr-descargar").href = src;
+  $("qr-descargar").setAttribute("download", `QR-${codigo || token}.png`);
+  $("qr-codigo").textContent = codigo || "";
+  $("qr-url").textContent = location.origin + "/verificar/" + token;
+  $("modal-qr").classList.add("visible");
+}
+$("qr-cerrar").addEventListener("click", () => $("modal-qr").classList.remove("visible"));
+$("modal-qr").addEventListener("click", (e) => {
+  if (e.target.id === "modal-qr") $("modal-qr").classList.remove("visible");
+});
+
+/* ---------- navegación ---------- */
+document.querySelectorAll("nav button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach(x => x.classList.remove("activo"));
+    b.classList.add("activo");
+    document.querySelectorAll("section.vista").forEach(s => s.classList.remove("activa"));
+    $("vista-" + b.dataset.vista).classList.add("activa");
+    marcarPaso(b.dataset.vista);
+    if (b.dataset.vista === "lotes") cargarLotes();
+    if (b.dataset.vista === "sellos") { cargarSellos(); cargarProductos(); }
+    if (b.dataset.vista === "verificar") cargarSellosParaVerificar();
+    if (b.dataset.vista === "pedidos") cargarPedidos();
+    if (b.dataset.vista === "eventos") cargarEventos();
+  });
+});
+
+/* ---------- resumen ---------- */
+async function cargarResumen() {
+  try {
+    const r = await api("/api/resumen");
+    $("estado").textContent = "API conectada · puerto " + location.port;
+    $("estado").classList.add("ok");
+    const tarjetas = [
+      ["Comunidades", r.comunidades], ["Familias", r.familias], ["Pozas", r.pozas],
+      ["Lotes", r.lotes], ["Productos", r.productos], ["Sellos", r.sellos],
+      ["Verificaciones", r.verificaciones], ["Pedidos", r.pedidos]
+    ];
+    $("tarjetas").innerHTML = tarjetas.map(([e, n]) =>
+      `<div class="tarjeta"><div class="num">${n}</div><div class="eti">${e}</div></div>`).join("");
+    $("patrones").innerHTML = (r.patrones || []).map(p => `<span class="chip">${esc(p)}</span>`).join("");
+  } catch (e) {
+    $("estado").textContent = "Sin conexión con la API";
+    toast("No se pudo cargar el resumen: " + e.message, true);
+  }
+}
+
+
+/* ---------- lotes ---------- */
+async function cargarLotes() {
+  const cont = $("tabla-lotes");
+  try {
+    const lotes = await api("/api/lotes");
+    lotesCache = lotes;
+    const selector = $("envase-lote");
+    const previo = selector.value;
+    const disponibles = lotes.filter(l => l.estado !== "RECHAZADO");
+    selector.innerHTML = disponibles.length
+      ? disponibles.map(l => `<option value="${l.id}">${esc(l.codigoLote)} · ${esc(l.estado)}</option>`).join("")
+      : '<option value="">No hay lotes disponibles</option>';
+    if (previo && Array.from(selector.options).some(o => o.value === previo)) {
+      selector.value = previo;
+    }
+    if (!lotes.length) { cont.innerHTML = '<div class="vacio">Aún no hay lotes registrados.</div>'; return; }
+    cont.innerHTML = `<table><tr><th>Código</th><th>Tipo</th><th>Kg</th><th>Poza</th>
+      <th>Familia</th><th>Estado</th><th>Certificado</th></tr>` +
+      lotes.map(l => `<tr><td class="mono">${esc(l.codigoLote)}</td><td>${esc(l.tipoSal)}</td>
+        <td>${l.cantidadKg}</td><td>${esc(l.poza || "")}</td><td>${esc(l.familia || "")}</td>
+        <td>${estadoBadge(l.estado)}</td>
+        <td>${l.certificadoVigente ? '<span class="badge ok">Vigente</span>' : '<span class="badge warn">Sin certificado</span>'}</td></tr>`).join("") +
+      "</table>";
+  } catch (e) { cont.innerHTML = `<div class="vacio">No se pudieron cargar los lotes: ${esc(e.message)}</div>`; }
+}
+
+$("form-lote").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const cuerpo = {
+    pozaId: Number($("lote-poza").value),
+    fechaProduccion: $("lote-fecha").value,
+    cantidadKg: Number($("lote-kg").value),
+    tipoSal: $("lote-tipo").value,
+    observaciones: $("lote-obs").value || null
+  };
+  try {
+    const l = await api("/api/lotes", { method:"POST", headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify(cuerpo) });
+    $("resultado-lote").innerHTML = `<div class="resultado">
+      <strong>Lote registrado</strong>
+      <dl><dt>Código</dt><dd class="mono">${esc(l.codigoLote)}</dd>
+          <dt>Estado</dt><dd>${estadoBadge(l.estado)}</dd>
+          <dt>Poza</dt><dd>${esc(l.poza || "")}</dd>
+          <dt>Cantidad</dt><dd>${l.cantidadKg} kg de ${esc(l.tipoSal)}</dd></dl></div>`;
+    toast("Lote " + l.codigoLote + " registrado");
+    await cargarLotes();
+    $("envase-lote").value = String(l.id);
+    cargarResumen();
+  marcarPaso('resumen');
+  } catch (e) { toast(e.message, true); }
+});
+
+/* ---------- envasado ---------- */
+async function cargarProductos() {
+  const selector = $("sello-producto");
+  try {
+    const productos = await api("/api/productos");
+    const libres = productos.filter(p => !p.sello);
+    selector.innerHTML = libres.length
+      ? libres.map(p => `<option value="${p.id}">${esc(p.codigoProducto)} · ${esc(p.lote || "")} · ${esc(p.tipo)}</option>`).join("")
+      : '<option value="">No hay productos sin sello (envasa un lote primero)</option>';
+  } catch (e) {
+    selector.innerHTML = '<option value="">Error al cargar productos</option>';
+  }
+}
+
+$("form-envase").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const loteId = $("envase-lote").value;
+  if (!loteId) { toast("Primero registra un lote", true); return; }
+  const cuerpo = {
+    tipo: $("envase-tipo").value,
+    pesoGramos: Number($("envase-peso").value),
+    materialEnvase: $("envase-material").value
+  };
+  try {
+    const p = await api(`/api/lotes/${loteId}/productos`, { method:"POST",
+      headers:{ "Content-Type":"application/json" }, body: JSON.stringify(cuerpo) });
+    $("resultado-envase").innerHTML = `<div class="resultado">
+      <strong>Producto envasado</strong>
+      <dl><dt>Código</dt><dd class="mono">${esc(p.codigoProducto)}</dd>
+        <dt>Lote</dt><dd class="mono">${esc(p.lote || "")}</dd>
+        <dt>Presentación</dt><dd>${esc(p.tipo)} de ${p.pesoGramos} g</dd>
+        <dt>Sello</dt><dd>Sin sello todavía</dd></dl>
+      <p style="margin-top:10px"><button class="accion" id="btn-sellar">Generar sello para este producto</button></p>
+    </div>`;
+    $("btn-sellar").addEventListener("click", () => {
+      document.querySelector('nav button[data-vista="sellos"]').click();
+      setTimeout(() => { $("sello-producto").value = String(p.id); }, 500);
+    });
+    toast("Producto " + p.codigoProducto + " creado");
+    cargarProductos(); cargarResumen();
+  } catch (e) { toast(e.message, true); }
+});
+
+/* ---------- sellos ---------- */
+async function cargarSellos() {
+  const cont = $("tabla-sellos");
+  try {
+    const sellos = await api("/api/sellos");
+    if (!sellos.length) { cont.innerHTML = '<div class="vacio">Aún no hay sellos emitidos.</div>'; return; }
+    cont.innerHTML = `<table><tr><th>Código</th><th>Token</th><th>Tipo</th><th>Producto</th>
+      <th>Lote</th><th>Estado</th><th></th></tr>` +
+      sellos.map(s => `<tr><td class="mono">${esc(s.codigoSello)}</td>
+        <td class="mono" style="font-size:11.5px">${esc(s.token)}</td>
+        <td>${esc(s.tipoSello)}</td><td class="mono">${esc(s.producto || "")}</td>
+        <td class="mono">${esc(s.lote || "")}</td><td>${estadoBadge(s.estado)}</td>
+        <td style="white-space:nowrap">
+          <button class="accion suave" data-token="${esc(s.token)}">Verificar</button>
+          <button class="accion suave" data-qr="${esc(s.token)}" data-codigo="${esc(s.codigoSello)}">Ver QR</button>
+        </td></tr>`).join("") +
+      "</table>";
+    cont.querySelectorAll("button[data-token]").forEach(b => b.addEventListener("click", () => {
+      $("verificar-token").value = b.dataset.token;
+      document.querySelector('nav button[data-vista="verificar"]').click();
+      setTimeout(() => $("form-verificar").requestSubmit(), 150);
+    }));
+    cont.querySelectorAll("button[data-qr]").forEach(b => b.addEventListener("click", () => {
+      verQr(b.dataset.qr, b.dataset.codigo);
+    }));
+  } catch (e) { cont.innerHTML = `<div class="vacio">No se pudieron cargar los sellos: ${esc(e.message)}</div>`; }
+}
+
+$("form-sello").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  try {
+    const s = await api("/api/sellos", { method:"POST", headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ productoId: Number($("sello-producto").value), tipoSello: $("sello-tipo").value }) });
+    $("resultado-sello").innerHTML = `<div class="resultado"><strong>Sello generado</strong>
+      <dl><dt>Código</dt><dd class="mono">${esc(s.codigoSello)}</dd>
+          <dt>Token</dt><dd class="mono">${esc(s.token)}</dd>
+          <dt>URL de verificación</dt><dd class="mono">${esc(s.urlVerificacion)}</dd></dl>
+      <div style="margin-top:12px;display:flex;gap:14px;align-items:center">
+        <img class="qr-mini" src="/api/sellos/${encodeURIComponent(s.token)}/qr" alt="Código QR">
+        <button class="accion" id="btn-ver-qr-sello" type="button">Ver / descargar QR</button>
+      </div></div>`;
+    $("btn-ver-qr-sello").addEventListener("click", () => verQr(s.token, s.codigoSello));
+    toast("Sello generado correctamente");
+    cargarSellos(); cargarProductos(); cargarResumen();
+  } catch (e) { toast(e.message, true); }
+});
+
+
+/* ---------- verificar ---------- */
+async function cargarSellosParaVerificar() {
+  const cont = $("tabla-verificar");
+  try {
+    const sellos = await api("/api/sellos");
+    cont.innerHTML = `<table><tr><th>Sello</th><th>Producto</th><th>Token</th><th></th></tr>` +
+      sellos.map(s => `<tr><td class="mono">${esc(s.codigoSello)}</td><td class="mono">${esc(s.producto || "")}</td>
+        <td class="mono" style="font-size:11.5px">${esc(s.token)}</td>
+        <td><button class="accion suave" data-usar="${esc(s.token)}">Usar este token</button></td></tr>`).join("") +
+      "</table>";
+    cont.querySelectorAll("button[data-usar]").forEach(b => b.addEventListener("click", () => {
+      $("verificar-token").value = b.dataset.usar;
+      $("form-verificar").requestSubmit();
+    }));
+  } catch (e) { cont.innerHTML = `<div class="vacio">${esc(e.message)}</div>`; }
+}
+
+$("form-verificar").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const token = $("verificar-token").value.trim();
+  const canal = $("verificar-canal").value;
+  const caja = $("resultado-verificar");
+  try {
+    const r = await api(`/api/verificacion/${encodeURIComponent(token)}?canal=${canal}`);
+    const clase = r.resultado === "AUTENTICO" ? "" : (r.resultado === "SOSPECHOSO" ? "alerta" : "malo");
+    const badge = r.resultado === "AUTENTICO" ? "ok" : (r.resultado === "SOSPECHOSO" ? "warn" : "err");
+    caja.innerHTML = `<div class="resultado ${clase}">
+      <span class="badge ${badge}" style="font-size:13px">${esc(r.resultado)}</span>
+      <p style="margin:8px 0 0">${esc(r.mensaje)}</p>
+      <dl>
+        <dt>Sello</dt><dd class="mono">${esc(r.codigoSello || "—")}</dd>
+        <dt>Lote</dt><dd class="mono">${esc(r.codigoLote || "—")}</dd>
+        <dt>Tipo de sal</dt><dd>${esc(r.tipoSal || "—")}</dd>
+        <dt>Familia productora</dt><dd>${esc(r.familia || "—")}</dd>
+        <dt>Comunidad</dt><dd>${esc(r.comunidad || "—")}</dd>
+        <dt>Certificado</dt><dd>${r.certificadoVigente ? '<span class="badge ok">Vigente</span> ' + esc(r.numeroCertificado || "") : '<span class="badge warn">Sin certificado</span>'}</dd>
+        <dt>Escaneos</dt><dd>${r.escaneos ?? 0}</dd>
+        <dt>Validaciones</dt><dd>${(r.validaciones || []).map(v => `<span class="chip">${esc(v)}</span>`).join("")}</dd>
+      </dl></div>`;
+    toast("Consulta realizada: " + r.resultado);
+  } catch (e) {
+    caja.innerHTML = `<div class="resultado malo"><strong>No se pudo verificar</strong><p>${esc(e.message)}</p></div>`;
+    toast(e.message, true);
+  }
+});
+
+/* ---------- proceso completo (Facade) ---------- */
+$("form-proceso").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const hoy = new Date().toISOString().slice(0, 10);
+  const cuerpo = {
+    pozaId: Number($("proceso-poza").value),
+    fechaProduccion: $("proceso-fecha").value || hoy,
+    cantidadKg: Number($("proceso-kg").value),
+    tipoSal: $("proceso-tipo").value,
+    humedadPorcentaje: Number($("proceso-humedad").value),
+    impurezasPorcentaje: Number($("proceso-impurezas").value),
+    nivel: $("proceso-nivel").value,
+    entidadCertificadora: $("proceso-entidad").value,
+    fechaVencimiento: $("proceso-vencimiento").value,
+    puntaje: Number($("proceso-puntaje").value),
+    pesoGramos: Number($("proceso-peso").value)
+  };
+  try {
+    const r = await api("/api/trazabilidad/lote-completo", { method:"POST",
+      headers:{ "Content-Type":"application/json" }, body: JSON.stringify(cuerpo) });
+    $("resultado-proceso").innerHTML = `<div class="resultado">
+      <strong>Proceso ejecutado de inicio a fin</strong>
+      <dl>
+        <dt>Lote</dt><dd class="mono">${esc(r.codigoLote)}</dd>
+        <dt>Estado</dt><dd>${estadoBadge(r.estadoLote)}</dd>
+        <dt>Producto</dt><dd class="mono">${esc(r.codigoProducto)}</dd>
+        <dt>Sello</dt><dd class="mono">${esc(r.codigoSello)}</dd>
+        <dt>Token</dt><dd class="mono">${esc(r.token)}</dd>
+        <dt>URL pública</dt><dd class="mono">${esc(r.urlVerificacion)}</dd>
+      </dl>
+      <div style="margin-top:12px;display:flex;gap:14px;align-items:center">
+        <img class="qr-mini" src="/api/sellos/${encodeURIComponent(r.token)}/qr" alt="Código QR">
+        <button class="accion" id="btn-ver-qr-proceso" type="button">Ver / descargar QR</button>
+      </div>
+      <p style="margin-top:10px"><button class="accion" id="btn-verificar-proceso">Verificar este sello</button></p>
+    </div>`;
+    $("btn-ver-qr-proceso").addEventListener("click", () => verQr(r.token, r.codigoSello));
+    $("btn-verificar-proceso").addEventListener("click", () => {
+      $("verificar-token").value = r.token;
+      document.querySelector('nav button[data-vista="verificar"]').click();
+      setTimeout(() => $("form-verificar").requestSubmit(), 150);
+    });
+    toast("Proceso completo ejecutado");
+    cargarResumen(); cargarLotes(); cargarSellos();
+  } catch (e) { toast(e.message, true); }
+});
+
+
+/* ---------- pedidos ---------- */
+async function cargarPedidos() {
+  const cont = $("tabla-pedidos");
+  try {
+    const pedidos = await api("/api/pedidos");
+    if (!pedidos.length) { cont.innerHTML = '<div class="vacio">Aún no hay pedidos registrados.</div>'; return; }
+    cont.innerHTML = `<table><tr><th>Número</th><th>Cliente</th><th>Tipo</th><th>Total</th>
+      <th>Estado</th><th>Despacho</th></tr>` +
+      pedidos.map(p => `<tr><td class="mono">${esc(p.numeroPedido)}</td><td>${esc(p.cliente)}</td>
+        <td>${esc(p.tipoCliente)}</td><td>S/ ${p.total}</td><td>${estadoBadge(p.estado)}</td>
+        <td>${esc(p.numeroGuia || "—")}</td></tr>`).join("") + "</table>";
+  } catch (e) { cont.innerHTML = `<div class="vacio">${esc(e.message)}</div>`; }
+}
+
+$("form-cotizar").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  try {
+    const c = await api("/api/pedidos/cotizar", { method:"POST", headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify({ tipoSello: $("cot-tipo").value, cantidad: Number($("cot-cantidad").value),
+        tipoCliente: $("cot-cliente").value }) });
+    $("resultado-cotizar").innerHTML = `<div class="resultado">
+      <strong>Cotización</strong>
+      <dl><dt>Precio de lista</dt><dd>S/ ${c.precioBase}</dd>
+        <dt>Descuento aplicado</dt><dd>${c.descuentoPorcentaje} %</dd>
+        <dt>Precio unitario</dt><dd>S/ ${c.precioUnitario}</dd>
+        <dt>Cantidad</dt><dd>${c.cantidad}</dd>
+        <dt>Total</dt><dd><strong>S/ ${c.total}</strong></dd>
+        <dt>Estrategia</dt><dd>${esc(c.estrategia)}</dd></dl></div>`;
+    toast("Cotización calculada");
+  } catch (e) { toast(e.message, true); }
+});
+
+$("form-pedido").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const cuerpo = {
+    nombreCliente: $("ped-nombre").value,
+    correoCliente: $("ped-correo").value,
+    tipoCliente: $("ped-cliente").value,
+    observacion: "Pedido creado desde el panel web",
+    items: [{ tipoSello: $("ped-tipo").value, cantidad: Number($("ped-cantidad").value) }]
+  };
+  try {
+    const p = await api("/api/pedidos", { method:"POST", headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify(cuerpo) });
+    $("resultado-pedido").innerHTML = `<div class="resultado">
+      <strong>Pedido registrado</strong>
+      <dl><dt>Número</dt><dd class="mono">${esc(p.numeroPedido)}</dd>
+        <dt>Cliente</dt><dd>${esc(p.cliente)}</dd>
+        <dt>Total</dt><dd>S/ ${p.total}</dd>
+        <dt>Estado</dt><dd>${estadoBadge(p.estado)}</dd></dl></div>`;
+    toast("Pedido " + p.numeroPedido + " creado");
+    cargarPedidos(); cargarResumen();
+  } catch (e) { toast(e.message, true); }
+});
+
+/* ---------- eventos (Observer + auditoría) ---------- */
+async function cargarEventos() {
+  try {
+    const avisos = await api("/api/notificaciones");
+    $("tabla-avisos").innerHTML = avisos.length
+      ? `<table><tr><th>Origen</th><th>Aviso</th><th>Fecha</th></tr>` +
+        avisos.map(a => `<tr><td>${esc(a.origen)}</td><td>${esc(a.mensaje)}</td>
+          <td class="mono">${esc((a.fecha || "").replace("T", " ").slice(0, 19))}</td></tr>`).join("") + "</table>"
+      : '<div class="vacio">Todavía no hay avisos. Registra un lote o certifica uno para generarlos.</div>';
+  } catch (e) { $("tabla-avisos").innerHTML = `<div class="vacio">${esc(e.message)}</div>`; }
+
+  try {
+    const metricas = await api("/api/metricas-eventos");
+    const filas = Object.entries(metricas);
+    $("tabla-metricas").innerHTML = filas.length
+      ? `<table><tr><th>Tipo de evento</th><th>Cantidad</th></tr>` +
+        filas.map(([t, n]) => `<tr><td>${esc(t)}</td><td><strong>${n}</strong></td></tr>`).join("") + "</table>"
+      : '<div class="vacio">Sin eventos registrados todavía.</div>';
+  } catch (e) { $("tabla-metricas").innerHTML = `<div class="vacio">${esc(e.message)}</div>`; }
+
+  try {
+    const auditoria = await api("/api/auditoria");
+    $("tabla-auditoria").innerHTML = auditoria.length
+      ? `<table><tr><th>Fecha</th><th>Evento</th><th>Descripción</th><th>Entidad</th></tr>` +
+        auditoria.map(a => `<tr><td class="mono">${esc((a.fechaEvento || "").replace("T", " ").slice(0, 19))}</td>
+          <td>${esc(a.tipoEvento)}</td><td>${esc(a.descripcion)}</td><td>${esc(a.entidadAfectada)}</td></tr>`).join("") + "</table>"
+      : '<div class="vacio">La bitácora está vacía.</div>';
+  } catch (e) { $("tabla-auditoria").innerHTML = `<div class="vacio">${esc(e.message)}</div>`; }
+}
+
+
+/* ---------- recorrido guiado ---------- */
+function marcarPaso(vista) {
+  const botones = Array.from(document.querySelectorAll(".barra-pasos button"));
+  const actual = botones.findIndex(x => x.dataset.vista === vista);
+  botones.forEach((b, i) => {
+    b.classList.toggle("activo", i === actual);
+    b.classList.toggle("hecho", actual > -1 && i < actual);
+  });
+}
+document.querySelectorAll("[data-ir]").forEach(b => {
+  b.addEventListener("click", () => {
+    const destino = document.querySelector(`nav button[data-vista="${b.dataset.ir}"]`);
+    if (destino) destino.click();
+  });
+});
+
+/* ---------- arranque ---------- */
+(() => {
+  const hoy = new Date().toISOString().slice(0, 10);
+  const venc = new Date(); venc.setFullYear(venc.getFullYear() + 1);
+  $("lote-fecha").value = hoy;
+  $("proceso-fecha").value = hoy;
+  $("proceso-vencimiento").value = venc.toISOString().slice(0, 10);
+  cargarResumen();
+  cargarLotes();
+  cargarSellos();
+  cargarProductos();
+  cargarPedidos();
+  cargarEventos();
+})();
+</script>
+</body>
+</html>
+

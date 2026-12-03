@@ -1,0 +1,1 @@
+{"comunidades":1,"familias":2,"pozas":3,"lotes":2,"productos":3,"sellos":2,"verificaciones":1,"pedidos":1,"lotesPorEstado":{"REGISTRADO":1,"EN_CONTROL":0,"CERTIFICADO":1,"RECHAZADO":0,"DESPACHADO":0},"patrones":["Singleton","Factory Method","Decorator","Strategy","Builder","Facade","Observer"]}

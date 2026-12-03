@@ -1,0 +1,30 @@
+digraph UML {
+  graph [rankdir=LR, splines=spline, nodesep=0.30, ranksep=0.55, fontname="Segoe UI",
+         fontsize=11, bgcolor="white", pad=0.2];
+  node [shape=plaintext, fontname="Segoe UI", fontsize=10];
+  edge [fontname="Segoe UI", fontsize=8, color="#566573", penwidth=1.1];
+
+  labelloc="t"; label="Patron Singleton - GeneradorCodigos"; fontsize=18;
+  GEN [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>GeneradorCodigos</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- INSTANCIA: GeneradorCodigos {static}<br/>- secuenciaLotes: AtomicInteger<br/>- secuenciaSellos: AtomicInteger<br/>- secuenciaPedidos: AtomicInteger</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">- GeneradorCodigos()<br/>+ getInstancia(): GeneradorCodigos {static}<br/>+ generarCodigoLote(c): String<br/>+ generarCodigoSello(p): String<br/>+ generarToken(): String<br/>+ generarNumeroPedido(): String</font></td></tr></table>>];
+
+  HOL [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>GeneradorCodigos.Holder</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- INSTANCIA: GeneradorCodigos {static}</font></td></tr></table>>];
+
+  LOT [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>LoteServiceImpl</b></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ crear(r): LoteResponse</font></td></tr></table>>];
+
+  SEL [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>SelloServiceImpl</b></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ generar(r): SelloResponse</font></td></tr></table>>];
+
+  PED [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>PedidoServiceImpl</b></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ crear(r): PedidoResponse</font></td></tr></table>>];
+
+
+  HOL -> GEN [dir=back, arrowhead=onormal, style=dashed, label="crea (lazy)"];
+  LOT -> GEN [style=dashed, arrowhead=vee, label="getInstancia()"];
+  SEL -> GEN [style=dashed, arrowhead=vee, label="getInstancia()"];
+  PED -> GEN [style=dashed, arrowhead=vee, label="getInstancia()"];
+  GEN -> GEN [style=invis];
+
+}

@@ -1,0 +1,37 @@
+digraph UML {
+  graph [rankdir=TB, splines=spline, nodesep=0.30, ranksep=0.55, fontname="Segoe UI",
+         fontsize=11, bgcolor="white", pad=0.2];
+  node [shape=plaintext, fontname="Segoe UI", fontsize=10];
+  edge [fontname="Segoe UI", fontsize=8, color="#566573", penwidth=1.1];
+
+  labelloc="t"; label="Patron Strategy - Politicas de precio"; fontsize=18;
+  EST [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#0E6655" align="center"><font color="white"><b>EstrategiaPrecio</b></font></td></tr><tr><td bgcolor="#0E6655" align="center"><font color="white" point-size="8"><i>interfaz</i></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ getTipoCliente(): TipoCliente<br/>+ calcularPrecioUnitario(base, cant): BigDecimal<br/>+ getDescuentoPorcentaje(cant): BigDecimal<br/>+ getNombre(): String</font></td></tr></table>>];
+
+  BAS [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#5B2C6F" align="center"><font color="white"><b>EstrategiaPrecioBase</b></font></td></tr><tr><td bgcolor="#5B2C6F" align="center"><font color="white" point-size="8"><i>clase abstracta</i></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9"># CIEN: BigDecimal</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ calcularPrecioUnitario(base, cant): BigDecimal<br/># porcentaje(v): BigDecimal</font></td></tr></table>>];
+
+  PCF [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>PrecioConsumidorFinal</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- CANTIDAD_DOCENA = 12</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ getDescuentoPorcentaje(cant)</font></td></tr></table>>];
+
+  PDI [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>PrecioDistribuidor</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- CANTIDAD_MAYORISTA = 100</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ getDescuentoPorcentaje(cant)</font></td></tr></table>>];
+
+  PGA [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>PrecioGastronomico</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- CANTIDAD_VOLUMEN = 50</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ getDescuentoPorcentaje(cant)</font></td></tr></table>>];
+
+  CAL [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>CalculadoraPrecios</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- estrategias: List&lt;EstrategiaPrecio&gt;</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ obtener(tipo): EstrategiaPrecio<br/>+ calcularPrecioUnitario(tipo, base, cant): BigDecimal</font></td></tr></table>>];
+
+  SRV [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>PedidoServiceImpl</b></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ cotizar(r): CotizacionResponse<br/>+ crear(r): PedidoResponse</font></td></tr></table>>];
+
+
+  BAS -> EST [dir=back, arrowhead=onormal, style=dashed];
+  PCF -> BAS [dir=back, arrowhead=onormal];
+  PDI -> BAS [dir=back, arrowhead=onormal];
+  PGA -> BAS [dir=back, arrowhead=onormal];
+  CAL -> EST [dir=back, arrowhead=onormal, label="0..*"];
+  SRV -> CAL [style=dashed, arrowhead=vee, label="consulta precio"];
+
+}

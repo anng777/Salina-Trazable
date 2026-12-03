@@ -1,0 +1,34 @@
+digraph UML {
+  graph [rankdir=TB, splines=spline, nodesep=0.30, ranksep=0.55, fontname="Segoe UI",
+         fontsize=11, bgcolor="white", pad=0.2];
+  node [shape=plaintext, fontname="Segoe UI", fontsize=10];
+  edge [fontname="Segoe UI", fontsize=8, color="#566573", penwidth=1.1];
+
+  labelloc="t"; label="Patron Facade - TrazabilidadFacade"; fontsize=18;
+  CTRL [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>TrazabilidadController</b></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ registrarLoteCompleto(s): 201</font></td></tr></table>>];
+
+  FAC [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>TrazabilidadFacade</b></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ registrarLoteCertificado(s): LoteCompletoResponse</font></td></tr></table>>];
+
+  LOT [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#0E6655" align="center"><font color="white"><b>LoteService</b></font></td></tr><tr><td bgcolor="#0E6655" align="center"><font color="white" point-size="8"><i>interfaz</i></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ crear(r)<br/>+ registrarControl(id, r)<br/>+ certificar(id, r)</font></td></tr></table>>];
+
+  SEL [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#0E6655" align="center"><font color="white"><b>SelloService</b></font></td></tr><tr><td bgcolor="#0E6655" align="center"><font color="white" point-size="8"><i>interfaz</i></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ generar(r): SelloResponse</font></td></tr></table>>];
+
+  REP [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#0E6655" align="center"><font color="white"><b>ProductoSalRepository</b></font></td></tr><tr><td bgcolor="#0E6655" align="center"><font color="white" point-size="8"><i>interfaz</i></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ save(p): ProductoSal</font></td></tr></table>>];
+
+  GEN [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>GeneradorCodigos</b></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ getInstancia()<br/>+ generarCodigoProducto(lote)</font></td></tr></table>>];
+
+
+  CTRL -> FAC [arrowhead=vee, label="una sola operacion"];
+  FAC -> FAC [style=invis];
+  FAC -> LOT [style=dashed, arrowhead=vee, label="1. lote + control + certificado"];
+  FAC -> REP [style=dashed, arrowhead=vee, label="2. envasado"];
+  FAC -> SEL [style=dashed, arrowhead=vee, label="3. sello QR"];
+  FAC -> GEN [style=dotted, arrowhead=vee, label="codigo de producto"];
+
+}

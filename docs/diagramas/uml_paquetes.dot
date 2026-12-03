@@ -1,0 +1,36 @@
+digraph PAQUETES {
+  graph [rankdir=TB, nodesep=0.45, ranksep=0.75, fontname="Segoe UI", fontsize=11, bgcolor="white"];
+  node [shape=folder, style=filled, fillcolor="#EAF2F8", color="#1F4E79", fontname="Segoe UI", fontsize=10];
+  edge [color="#566573", arrowhead=vee, fontname="Segoe UI", fontsize=8];
+
+  APP [label="com.example.salinatrazable\nSalinatrazableApplication"];
+  CTRL [label="controller\n(Lote, Sello, Verificacion,\nPedido, Catalogo, Trazabilidad)"];
+  WEB [label="web\n(Inicio y errores HTTP)"];
+  SVC [label="service\n+ service.impl"];
+  REPO [label="repository"];
+  DOM [label="domain\n+ domain.enums"];
+  PAT [label="patterns\nsingleton | factory\ndecorator | strategy"];
+  DTO [label="dto"];
+  MAP [label="mapper"];
+  EXC [label="exception"];
+  CFG [label="config\n(PatronesConfig,\nOpenApi, DatosDemo)"];
+  DBS [shape=cylinder, style=filled, fillcolor="#F5EEF8", label="H2\nmemoria"];
+
+  APP -> CTRL [style=dashed];
+  APP -> WEB [style=dashed];
+  WEB -> EXC;
+  CTRL -> SVC;
+  CTRL -> DTO;
+  SVC -> REPO;
+  SVC -> PAT;
+  SVC -> DOM;
+  SVC -> MAP;
+  SVC -> DTO;
+  SVC -> EXC;
+  REPO -> DOM;
+  PAT -> DOM;
+  MAP -> DTO;
+  CFG -> PAT [style=dashed];
+  CFG -> REPO [style=dashed];
+  REPO -> DBS [label="JPA"];
+}

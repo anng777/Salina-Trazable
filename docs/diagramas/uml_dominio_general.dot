@@ -1,0 +1,87 @@
+digraph UML {
+  graph [rankdir=LR, splines=spline, nodesep=0.30, ranksep=0.55, fontname="Segoe UI",
+         fontsize=11, bgcolor="white", pad=0.2];
+  node [shape=plaintext, fontname="Segoe UI", fontsize=10];
+  edge [fontname="Segoe UI", fontsize=8, color="#566573", penwidth=1.1];
+
+  labelloc="t";  label="SalinaTrazable - Diagrama de clases de dominio";
+  fontsize=20;
+  TRZ [shape=plaintext, label=< <table border="0" cellborder="0"><tr><td><font point-size="9" color="#566573">Notacion:  rombo relleno = composicion,  rombo vacio = agregacion,  flecha triangular = herencia,  linea punteada = dependencia</font></td></tr></table>>];
+  {rank=same; COM; TRZ;}
+  COM [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>ComunidadSalinera</b></font></td></tr></table>>];
+
+  FAM [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>FamiliaSalinera</b></font></td></tr></table>>];
+
+  POZ [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>PozaExtraccion</b></font></td></tr></table>>];
+
+  LOT [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>LoteSalArtesanal</b></font></td></tr></table>>];
+
+  CER [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>CertificadoGourmet</b></font></td></tr></table>>];
+
+  CTR [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>ControlCalidad</b></font></td></tr></table>>];
+
+  PRD [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#5B2C6F" align="center"><font color="white"><b>ProductoSal</b></font></td></tr><tr><td bgcolor="#5B2C6F" align="center"><font color="white" point-size="8"><i>clase abstracta</i></font></td></tr></table>>];
+
+  FRA [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>FrascoSalArtesanal</b></font></td></tr></table>>];
+
+  SAC [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>SacoSalArtesanal</b></font></td></tr></table>>];
+
+  SEL [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>SelloSeguridadQR</b></font></td></tr></table>>];
+
+  VER [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>VerificacionConsumidor</b></font></td></tr></table>>];
+
+  CLI [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#5B2C6F" align="center"><font color="white"><b>Cliente</b></font></td></tr><tr><td bgcolor="#5B2C6F" align="center"><font color="white" point-size="8"><i>clase abstracta</i></font></td></tr></table>>];
+
+  DIS [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>Distribuidor</b></font></td></tr></table>>];
+
+  CON [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>ConsumidorFinal</b></font></td></tr></table>>];
+
+  GAS [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>ClienteGastronomico</b></font></td></tr></table>>];
+
+  PED [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>PedidoSello</b></font></td></tr></table>>];
+
+  DET [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>DetallePedido</b></font></td></tr></table>>];
+
+  DES [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>Despacho</b></font></td></tr></table>>];
+
+  AUD [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>RegistroAuditoria</b></font></td></tr></table>>];
+
+
+  COM -> FAM [dir=both, arrowtail=odiamond, arrowhead=none, label="1  a  1..*"];
+  FAM -> POZ [dir=both, arrowtail=diamond, arrowhead=none, label="1  a  1..*"];
+  POZ -> LOT [dir=both, arrowtail=odiamond, arrowhead=none, label="1  a  0..*"];
+  LOT -> PRD [dir=both, arrowtail=diamond, arrowhead=none, label="1  a  0..*"];
+  LOT -> CER [dir=both, arrowtail=diamond, arrowhead=none, label="1  a  0..1"];
+  LOT -> CTR [dir=both, arrowtail=diamond, arrowhead=none, label="1  a  0..*"];
+  PRD -> SEL [dir=both, arrowtail=diamond, arrowhead=none, label="1  a  0..1"];
+  PRD -> FRA [dir=back, arrowhead=onormal];
+  PRD -> SAC [dir=back, arrowhead=onormal];
+  SEL -> VER [dir=both, arrowtail=odiamond, arrowhead=none, label="1  a  0..*"];
+  CLI -> PED [dir=both, arrowtail=none, arrowhead=vee, label="1  a  0..*"];
+  PED -> DET [dir=both, arrowtail=diamond, arrowhead=none, label="1  a  1..*"];
+  PED -> DES [dir=both, arrowtail=diamond, arrowhead=none, label="1  a  0..1"];
+  CLI -> DIS [dir=back, arrowhead=onormal];
+  CLI -> CON [dir=back, arrowhead=onormal];
+  CLI -> GAS [dir=back, arrowhead=onormal];
+  AUD -> LOT [style=dashed, arrowhead=vee, label="audita"];
+
+}

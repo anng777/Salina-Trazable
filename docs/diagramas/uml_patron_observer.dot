@@ -1,0 +1,37 @@
+digraph UML {
+  graph [rankdir=TB, splines=spline, nodesep=0.30, ranksep=0.55, fontname="Segoe UI",
+         fontsize=11, bgcolor="white", pad=0.2];
+  node [shape=plaintext, fontname="Segoe UI", fontsize=10];
+  edge [fontname="Segoe UI", fontsize=8, color="#566573", penwidth=1.1];
+
+  labelloc="t"; label="Patron Observer - Eventos de lote"; fontsize=18;
+  LOT [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>LoteServiceImpl</b></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ crear(r)<br/>+ registrarControl(id, r)<br/>+ certificar(id, r)</font></td></tr></table>>];
+
+  PUB [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>PublicadorEventosLote</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- observadores: List&lt;ObservadorLote&gt;</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ publicar(e: EventoLote): void<br/>+ nombresObservadores(): List&lt;String&gt;</font></td></tr></table>>];
+
+  OBS [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#0E6655" align="center"><font color="white"><b>ObservadorLote</b></font></td></tr><tr><td bgcolor="#0E6655" align="center"><font color="white" point-size="8"><i>interfaz</i></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ actualizar(e: EventoLote): void<br/>+ getNombre(): String</font></td></tr></table>>];
+
+  AUD [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>ObservadorAuditoria</b></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ actualizar(e)</font></td></tr></table>>];
+
+  NOT [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>ObservadorNotificacion</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- avisos: Deque&lt;NotificacionResponse&gt;</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ actualizar(e)<br/>+ ultimosAvisos()</font></td></tr></table>>];
+
+  MET [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>ObservadorMetricas</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- contadores: Map&lt;String, AtomicInteger&gt;</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ actualizar(e)<br/>+ resumen(): Map&lt;String, Integer&gt;</font></td></tr></table>>];
+
+  EVE [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>EventoLote</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- tipo: TipoEvento<br/>- codigoLote: String<br/>- fecha: LocalDateTime</font></td></tr></table>>];
+
+
+  LOT -> PUB [style=dashed, arrowhead=vee, label="publica"];
+  PUB -> OBS [dir=back, arrowhead=onormal, label="0..*"];
+  AUD -> OBS [dir=back, arrowhead=onormal, style=dashed];
+  NOT -> OBS [dir=back, arrowhead=onormal, style=dashed];
+  MET -> OBS [dir=back, arrowhead=onormal, style=dashed];
+  PUB -> EVE [style=dashed, arrowhead=vee, label="recibe"];
+
+}

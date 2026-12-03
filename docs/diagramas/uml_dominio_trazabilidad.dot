@@ -1,0 +1,57 @@
+digraph UML {
+  graph [rankdir=TB, splines=spline, nodesep=0.30, ranksep=0.55, fontname="Segoe UI",
+         fontsize=11, bgcolor="white", pad=0.2];
+  node [shape=plaintext, fontname="Segoe UI", fontsize=10];
+  edge [fontname="Segoe UI", fontsize=8, color="#566573", penwidth=1.1];
+
+  labelloc="t"; label="SalinaTrazable - Clases del nucleo de trazabilidad"; fontsize=18;
+  COM [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>ComunidadSalinera</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- id: Long<br/>- nombre: String<br/>- distrito: String<br/>- provincia: String<br/>- region: String<br/>- altitudMsnm: Integer</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ agregarFamilia(f): void</font></td></tr></table>>];
+
+  FAM [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>FamiliaSalinera</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- codigoFamiliar: String<br/>- nombre: String<br/>- apellido: String<br/>- telefono: String<br/>- activa: Boolean</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ agregarPoza(p): void</font></td></tr></table>>];
+
+  POZ [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>PozaExtraccion</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- codigo: String<br/>- nombre: String<br/>- areaMetrosCuadrados: Double<br/>- estado: EstadoPoza</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ estaDisponible(): boolean</font></td></tr></table>>];
+
+  LOT [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>LoteSalArtesanal</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- codigoLote: String<br/>- fechaProduccion: LocalDate<br/>- cantidadKg: BigDecimal<br/>- tipoSal: TipoSal<br/>- estado: EstadoLote</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ agregarProducto(p): void<br/>+ certificar(): void</font></td></tr></table>>];
+
+  CER [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>CertificadoGourmet</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- numeroCertificado: String<br/>- entidadCertificadora: String<br/>- fechaEmision: LocalDate<br/>- fechaVencimiento: LocalDate<br/>- puntaje: Double<br/>- estado: EstadoCertificado</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ estaVigente(f): boolean</font></td></tr></table>>];
+
+  CTR [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>ControlCalidad</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- fechaControl: LocalDate<br/>- humedadPorcentaje: BigDecimal<br/>- impurezasPorcentaje: BigDecimal<br/>- nivel: NivelCalidad</font></td></tr></table>>];
+
+  PRD [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#5B2C6F" align="center"><font color="white"><b>ProductoSal</b></font></td></tr><tr><td bgcolor="#5B2C6F" align="center"><font color="white" point-size="8"><i>clase abstracta</i></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- codigoProducto: String<br/>- pesoGramos: Integer<br/>- fechaEnvasado: LocalDate</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ getTipoProducto(): TipoProducto<br/>+ getPrecioBase(): BigDecimal</font></td></tr></table>>];
+
+  FRA [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>FrascoSalArtesanal</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- materialEnvase: String<br/>- precintoTermico: Boolean</font></td></tr></table>>];
+
+  SAC [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>SacoSalArtesanal</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- tipoSaco: String<br/>- pesoNetoKg: BigDecimal</font></td></tr></table>>];
+
+  SEL [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>SelloSeguridadQR</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- codigoSello: String<br/>- token: String<br/>- urlVerificacion: String<br/>- estado: EstadoSello<br/>- escaneos: Integer<br/>- tipoSello: TipoSello</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ registrarEscaneo(): int<br/>+ activar(): void<br/>+ anular(): void</font></td></tr></table>>];
+
+  VER [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>VerificacionConsumidor</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- fechaVerificacion: LocalDateTime<br/>- canal: CanalVerificacion<br/>- direccionIp: String<br/>- resultado: ResultadoVerificacion</font></td></tr></table>>];
+
+  AUD [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>RegistroAuditoria</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- fechaEvento: LocalDateTime<br/>- tipoEvento: TipoEvento<br/>- descripcion: String<br/>- usuario: String<br/>- entidadAfectada: String</font></td></tr></table>>];
+
+
+  COM -> FAM [dir=both, arrowtail=odiamond, arrowhead=none, label="1 a 1..*"];
+  FAM -> POZ [dir=both, arrowtail=diamond, arrowhead=none, label="1 a 1..*"];
+  POZ -> LOT [dir=both, arrowtail=odiamond, arrowhead=none, label="1 a 0..*"];
+  LOT -> PRD [dir=both, arrowtail=diamond, arrowhead=none, label="1 a 0..*"];
+  LOT -> CER [dir=both, arrowtail=diamond, arrowhead=none, label="1 a 0..1"];
+  LOT -> CTR [dir=both, arrowtail=diamond, arrowhead=none, label="1 a 0..*"];
+  PRD -> SEL [dir=both, arrowtail=diamond, arrowhead=none, label="1 a 0..1"];
+  PRD -> FRA [dir=back, arrowhead=onormal];
+  PRD -> SAC [dir=back, arrowhead=onormal];
+  SEL -> VER [dir=both, arrowtail=odiamond, arrowhead=none, label="1 a 0..*"];
+  AUD -> LOT [style=dashed, arrowhead=vee, label="audita"];
+
+}

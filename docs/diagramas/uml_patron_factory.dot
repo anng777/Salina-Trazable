@@ -1,0 +1,37 @@
+digraph UML {
+  graph [rankdir=TB, splines=spline, nodesep=0.30, ranksep=0.55, fontname="Segoe UI",
+         fontsize=11, bgcolor="white", pad=0.2];
+  node [shape=plaintext, fontname="Segoe UI", fontsize=10];
+  edge [fontname="Segoe UI", fontsize=8, color="#566573", penwidth=1.1];
+
+  labelloc="t"; label="Patron Factory Method - FabricaSellos"; fontsize=18;
+  CRE [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#0E6655" align="center"><font color="white"><b>CreadorSello</b></font></td></tr><tr><td bgcolor="#0E6655" align="center"><font color="white" point-size="8"><i>interfaz</i></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ soporta(t): boolean<br/>+ crear(p, url): SelloSeguridadQR<br/>+ getDescripcion(): String</font></td></tr></table>>];
+
+  BAS [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#5B2C6F" align="center"><font color="white"><b>CreadorSelloBase</b></font></td></tr><tr><td bgcolor="#5B2C6F" align="center"><font color="white" point-size="8"><i>clase abstracta</i></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9"># construir(p, url, t, pref): SelloSeguridadQR<br/># validarPresentacion(p, esperado): void</font></td></tr></table>>];
+
+  EST [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>CreadorSelloEstandar</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- PREFIJO = "EST"</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ crear(p, url): SelloSeguridadQR</font></td></tr></table>>];
+
+  GOU [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>CreadorSelloGourmet</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- PREFIJO = "GOU"</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ crear(p, url): SelloSeguridadQR</font></td></tr></table>>];
+
+  GRA [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>CreadorSelloGranel</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- PREFIJO = "GRA"</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ crear(p, url): SelloSeguridadQR</font></td></tr></table>>];
+
+  FAB [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>FabricaSellos</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- creadores: List&lt;CreadorSello&gt;</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ crear(t, p, url): SelloSeguridadQR<br/>+ descripciones(): List&lt;String&gt;</font></td></tr></table>>];
+
+  SRV [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>SelloServiceImpl</b></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ generar(r): SelloResponse</font></td></tr></table>>];
+
+
+  BAS -> CRE [dir=back, arrowhead=onormal, style=dashed];
+  EST -> BAS [dir=back, arrowhead=onormal];
+  GOU -> BAS [dir=back, arrowhead=onormal];
+  GRA -> BAS [dir=back, arrowhead=onormal];
+  FAB -> CRE [dir=back, arrowhead=onormal, label="0..*"];
+  SRV -> FAB [style=dashed, arrowhead=vee, label="delega creacion"];
+
+}

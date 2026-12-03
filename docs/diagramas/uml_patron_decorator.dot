@@ -1,0 +1,42 @@
+digraph UML {
+  graph [rankdir=TB, splines=spline, nodesep=0.30, ranksep=0.55, fontname="Segoe UI",
+         fontsize=11, bgcolor="white", pad=0.2];
+  node [shape=plaintext, fontname="Segoe UI", fontsize=10];
+  edge [fontname="Segoe UI", fontsize=8, color="#566573", penwidth=1.1];
+
+  labelloc="t"; label="Patron Decorator - Cadena de verificacion"; fontsize=18;
+  SER [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#0E6655" align="center"><font color="white"><b>ServicioVerificacion</b></font></td></tr><tr><td bgcolor="#0E6655" align="center"><font color="white" point-size="8"><i>interfaz</i></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ verificar(token, canal, ip): ResultadoVerificacionDTO</font></td></tr></table>>];
+
+  BAS [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>VerificacionBase</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- selloRepository<br/>- verificacionRepository</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ verificar(token, canal, ip): ResultadoVerificacionDTO<br/>- completarDatosDelLote(...)</font></td></tr></table>>];
+
+  DEC [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#5B2C6F" align="center"><font color="white"><b>VerificacionDecorator</b></font></td></tr><tr><td bgcolor="#5B2C6F" align="center"><font color="white" point-size="8"><i>clase abstracta</i></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9"># delegado: ServicioVerificacion</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ verificar(token, canal, ip): ResultadoVerificacionDTO<br/># decorar(r, token, canal): ResultadoVerificacionDTO</font></td></tr></table>>];
+
+  CER [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>VerificacionConCertificado</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- certificadoRepository</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9"># decorar(...)</font></td></tr></table>>];
+
+  ALE [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>VerificacionConAlertaReuso</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- UMBRAL_ESCANEOS = 25</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9"># decorar(...)</font></td></tr></table>>];
+
+  AUD [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>VerificacionAuditada</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- auditoriaService</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9"># decorar(...)</font></td></tr></table>>];
+
+  IMP [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>VerificacionServiceImpl</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- servicioVerificacion</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ verificar(...)</font></td></tr></table>>];
+
+  CFG [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>PatronesConfig</b></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ servicioVerificacion(...): ServicioVerificacion</font></td></tr></table>>];
+
+
+  BAS -> SER [dir=back, arrowhead=onormal, style=dashed];
+  DEC -> SER [dir=back, arrowhead=onormal, style=dashed];
+  CER -> DEC [dir=back, arrowhead=onormal];
+  ALE -> DEC [dir=back, arrowhead=onormal];
+  AUD -> DEC [dir=back, arrowhead=onormal];
+  DEC -> SER [label=" envuelve ", style=dashed, arrowhead=vee, constraint=false];
+  IMP -> SER [arrowhead=vee, label="delega"];
+  CFG -> AUD [style=dotted, arrowhead=vee, label="construye la cadena"];
+
+}

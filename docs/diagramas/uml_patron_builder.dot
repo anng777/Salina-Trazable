@@ -1,0 +1,25 @@
+digraph UML {
+  graph [rankdir=LR, splines=spline, nodesep=0.30, ranksep=0.55, fontname="Segoe UI",
+         fontsize=11, bgcolor="white", pad=0.2];
+  node [shape=plaintext, fontname="Segoe UI", fontsize=10];
+  edge [fontname="Segoe UI", fontsize=8, color="#566573", penwidth=1.1];
+
+  labelloc="t"; label="Patron Builder - PedidoSelloBuilder"; fontsize=18;
+  SRV [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>PedidoServiceImpl</b></font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ crear(r): PedidoResponse</font></td></tr></table>>];
+
+  BLD [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>PedidoSelloBuilder</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- pedido: PedidoSello</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ conCliente(c): PedidoSelloBuilder<br/>+ conObservacion(o): PedidoSelloBuilder<br/>+ conLinea(t, cant, precio): PedidoSelloBuilder<br/>+ construir(): PedidoSello</font></td></tr></table>>];
+
+  PED [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>PedidoSello</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- numeroPedido: String<br/>- estado: EstadoPedido<br/>- total: BigDecimal</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ agregarDetalle(d): void<br/>+ recalcularTotal(): void</font></td></tr></table>>];
+
+  DET [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>DetallePedido</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- cantidad: Integer<br/>- precioUnitario: BigDecimal<br/>- subtotal: BigDecimal</font></td></tr></table>>];
+
+
+  SRV -> BLD [style=dashed, arrowhead=vee, label="usa"];
+  BLD -> PED [dir=back, arrowhead=onormal, label="construye"];
+  PED -> DET [dir=both, arrowtail=diamond, arrowhead=none, label="1 a 1..*"];
+
+}

@@ -1,0 +1,37 @@
+digraph UML {
+  graph [rankdir=LR, splines=spline, nodesep=0.30, ranksep=0.55, fontname="Segoe UI",
+         fontsize=11, bgcolor="white", pad=0.2];
+  node [shape=plaintext, fontname="Segoe UI", fontsize=10];
+  edge [fontname="Segoe UI", fontsize=8, color="#566573", penwidth=1.1];
+
+  labelloc="t"; label="SalinaTrazable - Clases del modulo comercial"; fontsize=18;
+  CLI [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#5B2C6F" align="center"><font color="white"><b>Cliente</b></font></td></tr><tr><td bgcolor="#5B2C6F" align="center"><font color="white" point-size="8"><i>clase abstracta</i></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- id: Long<br/>- nombre: String<br/>- correo: String<br/>- telefono: String<br/>- fechaRegistro: LocalDate<br/>- tipoCliente: TipoCliente</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ getResumenFiscal(): String</font></td></tr></table>>];
+
+  DIS [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>Distribuidor</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- ruc: String<br/>- razonSocial: String<br/>- zonaCobertura: String</font></td></tr></table>>];
+
+  CON [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>ConsumidorFinal</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- dni: String<br/>- canalPreferido: CanalVerificacion</font></td></tr></table>>];
+
+  GAS [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>ClienteGastronomico</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- nombreComercial: String<br/>- tipoCocina: String<br/>- direccion: String</font></td></tr></table>>];
+
+  PED [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>PedidoSello</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- numeroPedido: String<br/>- fechaSolicitud: LocalDate<br/>- estado: EstadoPedido<br/>- total: BigDecimal<br/>- observacion: String</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ agregarDetalle(d): void<br/>+ recalcularTotal(): void</font></td></tr></table>>];
+
+  DET [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>DetallePedido</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- cantidad: Integer<br/>- precioUnitario: BigDecimal<br/>- subtotal: BigDecimal<br/>- tipoSello: TipoSello</font></td></tr></table>>];
+
+  DES [label=<
+    <table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white"><tr><td bgcolor="#1F4E79" align="center"><font color="white"><b>Despacho</b></font></td></tr><tr><td align="left" bgcolor="white"><font point-size="9">- numeroGuia: String<br/>- fechaProgramada: LocalDate<br/>- fechaEntrega: LocalDate<br/>- estado: EstadoDespacho<br/>- direccionDestino: String</font></td></tr><tr><td align="left" bgcolor="#F4F6F7"><font point-size="9">+ marcarEnTransito(): void<br/>+ confirmarEntrega(f): void</font></td></tr></table>>];
+
+
+  CLI -> PED [dir=both, arrowhead=vee, arrowtail=none, label="1 a 0..*"];
+  PED -> DET [dir=both, arrowtail=diamond, arrowhead=none, label="1 a 1..*"];
+  PED -> DES [dir=both, arrowtail=diamond, arrowhead=none, label="1 a 0..1"];
+  CLI -> DIS [dir=back, arrowhead=onormal];
+  CLI -> CON [dir=back, arrowhead=onormal];
+  CLI -> GAS [dir=back, arrowhead=onormal];
+
+}
